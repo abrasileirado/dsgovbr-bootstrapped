@@ -99,6 +99,36 @@ test("ferramentas: densidade Alta/Média/Baixa muda o espaçamento e avisa", asy
   await expect(celula).toBeVisible();
 });
 
+test("ferramentas: itens de <dsgovbr-ferramentas> no menu, antes da densidade", async ({ page }) => {
+  await demo(page).getByRole("button", { name: "Ferramentas da tabela" }).click();
+  const menu = demo(page).locator("[data-tabela-ferramentas]");
+  const itens = menu.locator("a.dropdown-item");
+  await expect(itens).toHaveText(["Exportar", "Importar"]);
+  await expect(itens.first()).toHaveAttribute("href", "#exportar");
+  await expect(itens.first().locator("i.fas.fa-file-export")).toHaveCount(1);
+  await expect(menu.locator("hr.dropdown-divider")).toHaveCount(1);
+  await expect(menu.getByText("Densidade", { exact: true })).toBeVisible();
+});
+
+test("ferramentas: com itens e sem o atributo, o menu traz só os itens (POST com campos)", async ({ page }) => {
+  await page.evaluate(() => {
+    const t = document.createElement("dsgovbr-tabela");
+    t.id = "tabela-itens";
+    t.innerHTML = '<table><thead><tr><th scope="col">A</th></tr></thead><tbody><tr><td>1</td></tr></tbody></table>'
+      + '<dsgovbr-ferramentas><dsgovbr-item href="/reenvio/" metodo="post">Reenviar'
+      + '<dsgovbr-campo-oculto nome="csrf" valor="x"></dsgovbr-campo-oculto></dsgovbr-item></dsgovbr-ferramentas>';
+    document.querySelector("main").append(t);
+  });
+  const t = page.locator("#tabela-itens");
+  await expect(t).toHaveAttribute("data-dsgovbr-montado", "");
+  await t.getByRole("button", { name: "Ferramentas da tabela" }).click();
+  const menu = t.locator("[data-tabela-ferramentas]");
+  await expect(menu.locator("form[method=post][action='/reenvio/'] input[name=csrf]")).toHaveValue("x");
+  await expect(menu.getByRole("button", { name: "Reenviar" })).toBeVisible();
+  await expect(menu.getByText("Densidade")).toHaveCount(0);
+  await expect(menu.locator("hr")).toHaveCount(0);
+});
+
 test("seleção: checkbox por linha, barra azul com contador e ações em lote", async ({ page }) => {
   await ouvir(page);
   const barra = demo(page).locator("[data-tabela-barra]");
