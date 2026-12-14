@@ -1503,6 +1503,9 @@
   //     <dsgovbr-opcao valor="1">Sim</dsgovbr-opcao> <dsgovbr-opcao valor="0">Não</dsgovbr-opcao>
   //   </dsgovbr-filtro>
   //   <dsgovbr-lote-acao acao="excluir" icone="fas fa-trash">Excluir</dsgovbr-lote-acao>
+  //   <dsgovbr-ferramentas>                     (itens do menu ⋮, antes da densidade)
+  //     <dsgovbr-item href="/usuarios/exportar/" icone="fas fa-file-export">Exportar</dsgovbr-item>
+  //   </dsgovbr-ferramentas>
   //   <dsgovbr-acoes><button class="btn btn-primary">Adicionar usuário</button></dsgovbr-acoes>
   // </dsgovbr-tabela>
   //
@@ -1513,7 +1516,10 @@
   //   2. busca      (`busca`) lupa que abre o campo "Buscar nesta listagem" + Pesquisar;
   //   3. filtros    (<dsgovbr-filtro>) funil que abre o painel com um dropdown por filtro,
   //                 "Filtros:" com os aplicados, Filtrar e Limpar todos os filtros;
-  //   4. ferramentas (`ferramentas`) três pontos: "Densidade" (Alta, Média, Baixa);
+  //   4. ferramentas (`ferramentas`) três pontos: "Densidade" (Alta, Média, Baixa); os
+  //                 <dsgovbr-item> de <dsgovbr-ferramentas> (href, icone, metodo="post") vêm
+  //                 antes, como ações utilitárias da tabela (o DS manda mais de 4 ícones para o ⋮);
+  //                 com itens, o ⋮ aparece mesmo sem o atributo `ferramentas`;
   //   5. seleção    (`selecionavel`) checkbox por linha e no cabeçalho; barra azul "N
   //                 itens selecionados" com as <dsgovbr-lote-acao>; linha com .table-active;
   //   6. paginação  (`total`/`total-paginas`) <dsgovbr-paginacao compacta> no rodapé.
@@ -1558,6 +1564,7 @@
         lote: filhos(this, "dsgovbr-lote-acao").map(function (a) {
           return { acao: a.getAttribute("acao") || "", icone: a.getAttribute("icone"), texto: texto(a) };
         }),
+        itensFerramentas: filhos(this, "dsgovbr-ferramentas").reduce(function (todos, grupo) { return todos.concat(lerItens(grupo)); }, []),
         acoes: nosDe(this, "dsgovbr-acoes"),
         campos: lerCampos(this),
       };
@@ -1717,20 +1724,29 @@
       if (comFiltros) {
         ferramentas.append(botaoFerramenta("Filtrar a listagem", "fas fa-filter", idFiltros));
       }
-      if (comFerramentas) {
-        var radios = DENSIDADES.map(function (d) {
-          var idRadio = id + "-densidade-" + d[0];
-          return [
-            h("input", { type: "radio", class: "btn-check", name: id + "-densidade", id: idRadio, value: d[0], checked: self.densidade === d[0], "data-tabela-densidade": true }),
-            h("label", { class: "btn btn-outline-primary btn-sm", for: idRadio }, d[1]),
-          ];
+      if (comFerramentas || m.itensFerramentas.length) {
+        var menuFerramentas = m.itensFerramentas.map(function (l) {
+          return itemEl(l, "dropdown-item", [icone(l.icone, "me-2"), l.texto]);
         });
-        ferramentas.append(h("div", { class: "dropdown" }, [
-          h("button", { type: "button", class: "btn btn-link btn-sm rounded-circle", "data-bs-toggle": "dropdown", "data-bs-auto-close": "outside", "aria-expanded": "false", "aria-label": "Ferramentas da tabela", title: "Ferramentas da tabela" }, icone("fas fa-ellipsis-v")),
-          h("div", { class: "dropdown-menu dropdown-menu-end p-3" }, [
+        if (comFerramentas) {
+          var radios = DENSIDADES.map(function (d) {
+            var idRadio = id + "-densidade-" + d[0];
+            return [
+              h("input", { type: "radio", class: "btn-check", name: id + "-densidade", id: idRadio, value: d[0], checked: self.densidade === d[0], "data-tabela-densidade": true }),
+              h("label", { class: "btn btn-outline-primary btn-sm", for: idRadio }, d[1]),
+            ];
+          });
+          if (menuFerramentas.length) {
+            menuFerramentas.push(h("hr", { class: "dropdown-divider" }));
+          }
+          menuFerramentas.push(h("div", { class: "px-3 py-2" }, [
             h("p", { class: "small mb-2", id: id + "-densidade-rotulo" }, "Densidade"),
             h("div", { class: "btn-group", role: "group", "aria-labelledby": id + "-densidade-rotulo" }, [].concat.apply([], radios)),
-          ]),
+          ]));
+        }
+        ferramentas.append(h("div", { class: "dropdown" }, [
+          h("button", { type: "button", class: "btn btn-link btn-sm rounded-circle", "data-bs-toggle": "dropdown", "data-bs-auto-close": "outside", "aria-expanded": "false", "aria-label": "Ferramentas da tabela", title: "Ferramentas da tabela" }, icone("fas fa-ellipsis-v")),
+          h("div", { class: "dropdown-menu dropdown-menu-end", "data-tabela-ferramentas": true }, menuFerramentas),
         ]));
       }
       var cabecalho = h("div", { class: "d-flex flex-wrap align-items-center gap-2 mb-3" }, [
@@ -1937,7 +1953,7 @@
   [
     "dsgovbr-item", "dsgovbr-pasta", "dsgovbr-menu-rodape", "dsgovbr-coluna", "dsgovbr-rede", "dsgovbr-logo", "dsgovbr-aviso",
     "dsgovbr-acesso-rapido", "dsgovbr-funcionalidades", "dsgovbr-usuario-menu", "dsgovbr-divisor", "dsgovbr-acoes",
-    "dsgovbr-ajuda", "dsgovbr-erro", "dsgovbr-sucesso", "dsgovbr-opcao", "dsgovbr-filtro", "dsgovbr-lote-acao", "dsgovbr-campo-oculto",
+    "dsgovbr-ajuda", "dsgovbr-erro", "dsgovbr-sucesso", "dsgovbr-opcao", "dsgovbr-filtro", "dsgovbr-lote-acao", "dsgovbr-campo-oculto", "dsgovbr-ferramentas",
   ].forEach(function (nome) {
     if (!window.customElements.get(nome)) {
       window.customElements.define(nome, class extends HTMLElement {});

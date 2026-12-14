@@ -37,6 +37,10 @@
     </dsgovbr-filtro>
     <dsgovbr-lote-acao acao="excluir" icone="fas fa-trash">Excluir</dsgovbr-lote-acao>
     <dsgovbr-lote-acao acao="download" icone="fas fa-download">Download</dsgovbr-lote-acao>
+    <dsgovbr-ferramentas>
+      <dsgovbr-item href="#exportar" icone="fas fa-file-export">Exportar</dsgovbr-item>
+      <dsgovbr-item href="#importar" icone="fas fa-file-import">Importar</dsgovbr-item>
+    </dsgovbr-ferramentas>
     <dsgovbr-acoes>
       <button type="button" class="btn btn-primary">Adicionar usuário</button>
     </dsgovbr-acoes>
@@ -78,6 +82,9 @@
     &lt;dsgovbr-opcao valor="1"&gt;Sim&lt;/dsgovbr-opcao&gt;
   &lt;/dsgovbr-filtro&gt;
   &lt;dsgovbr-lote-acao acao="excluir" icone="fas fa-trash"&gt;Excluir&lt;/dsgovbr-lote-acao&gt;
+  &lt;dsgovbr-ferramentas&gt;
+    &lt;dsgovbr-item href="/usuarios/exportar/" icone="fas fa-file-export"&gt;Exportar&lt;/dsgovbr-item&gt;
+  &lt;/dsgovbr-ferramentas&gt;
   &lt;dsgovbr-acoes&gt;&lt;button class="btn btn-primary"&gt;Adicionar&lt;/button&gt;&lt;/dsgovbr-acoes&gt;
 &lt;/dsgovbr-tabela&gt;
 
@@ -90,6 +97,7 @@ tabela.addEventListener("dsgovbr:tabela-selecao", (e) =&gt; console.log(e.detail
       <tr><td>filhos <code>&lt;dsgovbr-filtro nome rotulo&gt;</code></td><td>Mostram o funil e o painel de filtros: um dropdown por filtro (com <code>&lt;dsgovbr-opcao valor selecionada&gt;</code> como checkbox; <code>unico</code> no filtro aceita uma opção só, como rádio; <code>valor-consulta</code> trata o valor da opção como pedaço de query string, ex.: <code>criado__gte=…&amp;criado__lt=…</code>, expandido em vários campos ao enviar), "Filtros:" com os aplicados, Filtrar e Limpar todos os filtros.</td></tr>
       <tr><td><code>acao</code></td><td>URL do <code>&lt;form method="get"&gt;</code> de busca e filtros: com ela o envio é nativo (servidor); sem ela, só os eventos.</td></tr>
       <tr><td><code>ferramentas</code>, <code>densidade</code></td><td>Menu de três pontos com "Densidade" (<code>alta</code> = <code>.table-sm</code>, <code>media</code>, <code>baixa</code>); o atributo reflete a escolha.</td></tr>
+      <tr><td>filho <code>&lt;dsgovbr-ferramentas&gt;</code></td><td>Ações utilitárias da tabela no mesmo menu de três pontos, antes da densidade (o DS manda para o menu flutuante as ações além de quatro ícones): um <code>&lt;dsgovbr-item href icone&gt;</code> por ação, com <code>metodo="post"</code> e <code>&lt;dsgovbr-campo-oculto&gt;</code> para enviar por POST. Com itens, o menu aparece mesmo sem <code>ferramentas</code>.</td></tr>
       <tr><td><code>selecionavel</code>, <code>selecao-nome</code></td><td>Coluna de checkboxes (<code>name</code> padrão <code>selecionados</code>; o valor vem de <code>data-valor</code> da linha) e barra "N itens selecionados" com as <code>&lt;dsgovbr-lote-acao acao icone&gt;</code>.</td></tr>
       <tr><td><code>total</code> / <code>total-paginas</code>, <code>pagina</code>, <code>por-pagina</code>, <code>opcoes-por-pagina</code>, <code>paginacao-href</code></td><td>Rodapé com <a href="paginacao.html#web-component"><code>&lt;dsgovbr-paginacao compacta&gt;</code></a>; o evento <code>dsgovbr:pagina</code> sobe até a tabela.</td></tr>
       <tr><td><code>lote-metodo</code>, <code>lote-acao-url</code>, <code>lote-campo</code></td><td>Envio nativo das ações em lote (aplicações renderizadas no servidor): com <code>lote-metodo="post"</code> (ou <code>get</code>) o clique numa <code>&lt;dsgovbr-lote-acao&gt;</code> envia um <code>&lt;form&gt;</code> com a ação (campo <code>lote-campo</code>, padrão <code>acao</code>), os valores marcados (<code>selecao-nome</code>) e os <code>&lt;dsgovbr-campo-oculto nome valor&gt;</code> filhos (ex.: o token CSRF; <code>para="consulta"</code> os manda só na busca/filtros, <code>para="ambos"</code> nos dois) para <code>lote-acao-url</code> (padrão: a página atual). O evento <code>dsgovbr:tabela-acao</code> é cancelável: <code>preventDefault()</code> impede o envio.</td></tr>
